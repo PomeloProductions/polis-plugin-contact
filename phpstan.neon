@@ -1,0 +1,10 @@
+parameters:
+    level: 5
+    paths:
+        - src
+    ignoreErrors:
+        # Optional framework/consumer classes not installed in the package's
+        # minimal dependency set (App\* consumer overrides, Eloquent magic).
+        - identifier: class.notFound
+        - identifier: staticMethod.notFound
+    reportUnmatchedIgnoredErrors: false

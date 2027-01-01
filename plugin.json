@@ -1,0 +1,41 @@
+{
+    "name": "Contact",
+    "slug": "contact",
+    "version": "0.1.0",
+    "kind": "in-process",
+    "runtime": "polis-laravel",
+    "description": "Entity-agnostic address book. Owner-scoped contact cards (name, email, phone, company, title, notes, metadata) plus polymorphic links from a contact to any host-owned record.",
+    "backend": {
+        "package": "polis/plugin-contact",
+        "plugin_class": "Polis\\Plugin\\Contact\\ContactPlugin",
+        "provider": "Polis\\Plugin\\Contact\\ContactPluginServiceProvider"
+    },
+    "capabilities": [
+        "routes",
+        "migrations",
+        "bindings",
+        "config",
+        "validators",
+        "policies"
+    ],
+    "dependencies": [
+        { "plugin": "polis-laravel", "constraint": ">=0.16 <1.0" }
+    ],
+    "config_schema": {
+        "type": "object",
+        "properties": {
+            "table_prefix": {
+                "type": "string",
+                "default": "",
+                "description": "Prefix for the plugin's tables, to avoid colliding with a host app that already owns a plugin_contacts table."
+            },
+            "linkable_types": {
+                "type": "array",
+                "items": { "type": "string" },
+                "default": [],
+                "description": "Allow-list of morph aliases a contact may be linked to. A linkable_type not in this list is rejected, so a contact can never be linked to an arbitrary host model."
+            }
+        },
+        "additionalProperties": true
+    }
+}
