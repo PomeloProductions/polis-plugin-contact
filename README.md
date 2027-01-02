@@ -10,8 +10,12 @@ is owned by an authenticatable entity via a polymorphic `(owner_type, owner_id)`
 pair, and a link points at an arbitrary `(linkable_type, linkable_id)` the host
 allow-lists.
 
-> Phase 1 is the **backend only** (this package). The frontend (polis-react) and
-> the PolisOS wiring build against the API surface below.
+> This repository is a **monorepo of installable bundles**. The Laravel plugin
+> lives in [`backend/`](backend/) (Composer package `polis/plugin-contact`); the
+> polis-react frontend lives in [`frontend/`](frontend/) (npm package
+> `@polisplatform/plugin-contact`). The repository root holds only shared tooling
+> (`.github/`, `renovate.json`). The rest of this document describes the backend
+> bundle.
 
 ## What a contact is — and is not
 
@@ -80,6 +84,7 @@ FormRequests pull them and never hard-code a rule set.
 ## Testing
 
 ```bash
+cd backend
 composer install
 composer test        # Unit (pure, no DB)
 composer test:app    # Integration + Feature (dummy consumer app, in-memory sqlite)

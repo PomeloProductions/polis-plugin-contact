@@ -30,14 +30,14 @@ jobs:
         with:
           filters: |
             code:
-              - 'src/**'
-              - 'tests/**'
-              - 'config/**'
-              - 'database/**'
-              - 'routes/**'
-              - 'composer.json'
-              - 'phpunit*.xml'
-              - 'phpstan*.neon'
+              - 'backend/src/**'
+              - 'backend/tests/**'
+              - 'backend/config/**'
+              - 'backend/database/**'
+              - 'backend/routes/**'
+              - 'backend/composer.json'
+              - 'backend/phpunit*.xml'
+              - 'backend/phpstan*.neon'
             workflows:
               - '.github/workflows/**'
 
@@ -59,6 +59,12 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true' || needs.changes.outputs.workflows == 'true'
     timeout-minutes: 15
+
+    # The Laravel bundle lives in backend/ (this repo is a monorepo of installable
+    # bundles — see frontend/ for the npm package). Run every shell step there.
+    defaults:
+      run:
+        working-directory: backend
 
     strategy:
       fail-fast: false
