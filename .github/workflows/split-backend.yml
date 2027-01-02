@@ -1,0 +1,70 @@
+name: Split backend → read-only package repo
+
+# This repo is a monorepo of installable bundles. The Laravel bundle in backend/
+# is published to Packagist, but packagist.org cannot read a composer.json from a
+# subdirectory — it only reads a repository ROOT. So we mirror backend/ into a
+# dedicated read-only repo (PomeloProductions/polis-plugin-contact-laravel) whose
+# ROOT is the package, and register THAT on Packagist. splitsh-lite rewrites the
+# history of backend/ into a commit tree containing only that subtree and
+# force-pushes it to the target repo's matching branch (and tags).
+#
+# Source of truth is ALWAYS this monorepo. Never push to the split repo directly.
+#
+# One-time setup (owner):
+#   1. Add repo secret SPLIT_TOKEN — a PAT (or fine-grained token) with
+#      contents:write on PomeloProductions/polis-plugin-contact-laravel.
+#   2. Register https://github.com/PomeloProductions/polis-plugin-contact-laravel
+#      on packagist.org and enable the GitHub hook (auto-update on push).
+# After that: merging to dev/main mirrors the branch; pushing a vX.Y.Z tag on the
+# monorepo mirrors the tag, which Packagist picks up as a release version.
+
+on:
+  push:
+    branches: [dev, main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  # Serialize splits per ref so two force-pushes to the target never interleave.
+  group: split-backend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  split-backend:
+    name: Split backend/ → polis-plugin-contact-laravel
+    runs-on: ubuntu-latest
+    # Only split when the package (or this workflow) changed on a branch push;
+    # tag pushes always split so a release tag is never missed.
+    steps:
+      - name: Checkout (full history + tags)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Split branch ${{ github.ref_name }}
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: danharrin/monorepo-split-github-action@v2.3.0
+        with:
+          package_directory: backend
+          repository_organization: PomeloProductions
+          repository_name: polis-plugin-contact-laravel
+          branch: ${{ github.ref_name }}
+          user_name: bryce13950
+          user_email: bryce13950@gmail.com
+        env:
+          GITHUB_TOKEN: ${{ secrets.SPLIT_TOKEN }}
+
+      - name: Split tag ${{ github.ref_name }}
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        uses: danharrin/monorepo-split-github-action@v2.3.0
+        with:
+          tag: ${{ github.ref_name }}
+          package_directory: backend
+          repository_organization: PomeloProductions
+          repository_name: polis-plugin-contact-laravel
+          user_name: bryce13950
+          user_email: bryce13950@gmail.com
+        env:
+          GITHUB_TOKEN: ${{ secrets.SPLIT_TOKEN }}
